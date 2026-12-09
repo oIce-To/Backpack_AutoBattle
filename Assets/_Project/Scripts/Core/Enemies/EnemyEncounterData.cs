@@ -94,7 +94,7 @@ namespace BackpackAutoBattle.Enemies
 
             return new CombatantSnapshot(DisplayName, owner.MaximumHealth,
                 new CombatLoadoutSnapshot(snapshots, BackpackWidth, BackpackHeight), owner.Attack,
-                _enemy.Illustration, _enemy.IllustrationFacesLeft, enemyTrait: _enemy.Trait);
+                _enemy.Illustration, _enemy.IllustrationFacesLeft, enemyTrait: _enemy.Trait, portraitArt: _enemy);
         }
 
         private void OnValidate()

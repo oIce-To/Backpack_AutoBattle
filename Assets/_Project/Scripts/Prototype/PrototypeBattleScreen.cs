@@ -34,6 +34,7 @@ namespace BackpackAutoBattle.Prototype
         private readonly Text _logText;
         private readonly Image _stageIllustration;
         private readonly Image _playerIllustration;
+        private readonly PrototypeAnimatedPortrait _playerMotion, _enemyMotion;
         private readonly Image _enemyIllustration;
         private readonly PrototypeIllustrationHitFeedback _playerHit, _enemyHit;
         private readonly PrototypeDamagePopups _playerDamage;
@@ -81,7 +82,9 @@ namespace BackpackAutoBattle.Prototype
             _playerName = Label(playerGroup, "Player Name", new Vector2(CharacterOffsetX, 164), new Vector2(224, 30), 22, TextAnchor.MiddleCenter);
             _enemyName = Label(enemyGroup, "Enemy Name", new Vector2(-CharacterOffsetX, 164), new Vector2(224, 30), 22, TextAnchor.MiddleCenter);
             _playerIllustration = CharacterSpace(playerGroup, "Player Character Illustration", CharacterOffsetX);
+            _playerMotion = _playerIllustration.gameObject.AddComponent<PrototypeAnimatedPortrait>();
             _enemyIllustration = CharacterSpace(enemyGroup, "Enemy Character Illustration", -CharacterOffsetX);
+            _enemyMotion = _enemyIllustration.gameObject.AddComponent<PrototypeAnimatedPortrait>();
             _playerHit = new PrototypeIllustrationHitFeedback(_playerIllustration.rectTransform);
             _enemyHit = new PrototypeIllustrationHitFeedback(_enemyIllustration.rectTransform);
             _playerEvasion = EvasionReadout(playerGroup, "Player", -92);
@@ -120,7 +123,7 @@ namespace BackpackAutoBattle.Prototype
             PrototypePixelSkin.Apply(_continueButton, primary: true);
         }
 
-        public void Begin(CombatSimulation combat, int round, int income, bool isOriginMine)
+        public void Begin(CombatSimulation combat, int round, int income, bool isOriginMine, CharacterData character = null)
         {
             PrototypeGuildHall.SetIllustration(_stageIllustration, PrototypeGuildHall.StageResource(isOriginMine));
             _statisticsButton.gameObject.SetActive(false);
@@ -137,7 +140,9 @@ namespace BackpackAutoBattle.Prototype
             _playerName.text = combat.Player.DisplayName;
             _enemyName.text = combat.Enemy.DisplayName;
             SetIllustration(_playerIllustration, combat.Player, facesLeft: false);
+            _playerMotion.Bind(character ?? combat.Player.PortraitArt, combatClock: true, fallback: combat.Player.Illustration);
             SetIllustration(_enemyIllustration, combat.Enemy, facesLeft: true);
+            _enemyMotion.Bind(combat.Enemy.PortraitArt, combatClock: true, fallback: combat.Enemy.Illustration);
             _playerHit.Reset(); _enemyHit.Reset();
             _title.text = string.Empty;
             _title.gameObject.SetActive(false);
@@ -156,6 +161,8 @@ namespace BackpackAutoBattle.Prototype
         public void Render(CombatSimulation combat)
         {
             _playerHit.Tick(combat.ElapsedSeconds);
+            _playerMotion.Tick(combat.ElapsedSeconds);
+            _enemyMotion.Tick(combat.ElapsedSeconds);
             _enemyHit.Tick(combat.ElapsedSeconds);
             _timer.text = $"ROUND {_round} · {combat.ElapsedSeconds:0.0}초";
             SetHealth(_playerHealthFill, _playerHealthText, combat.PlayerHealth, combat.PlayerMaxHealth);
@@ -185,6 +192,8 @@ namespace BackpackAutoBattle.Prototype
                 foreach (var item in items)
                     if (item.InstanceId == attack.InstanceId)
                     {
+                        if (item.Snapshot.Category is ItemCategory.Weapon or ItemCategory.Pet)
+                            (fromPlayer ? _playerMotion : _enemyMotion).Attack(attack.Time);
                         (attack.TargetSide == CombatSide.Player ? _playerHit : _enemyHit).Show(attack, item.Snapshot.Category);
                         break;
                     }
@@ -269,6 +278,8 @@ namespace BackpackAutoBattle.Prototype
 
         public void ShowResult(PrototypePhase phase, int? income = null, string tutorialAction = null)
         {
+            _playerMotion.ResetPose();
+            _enemyMotion.ResetPose();
             _playerHit.Reset(); _enemyHit.Reset();
             SetPlaybackState(false, 1f, false);
             _statisticsButton.gameObject.SetActive(true);

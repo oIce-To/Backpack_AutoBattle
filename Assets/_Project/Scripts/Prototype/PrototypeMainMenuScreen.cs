@@ -11,6 +11,7 @@ namespace BackpackAutoBattle.Prototype
     {
         public RectTransform Root { get; }
         private readonly Image _portrait;
+        private readonly PrototypeAnimatedPortrait _motion;
         private readonly Text _profileName, _name, _health, _attack, _error, _level, _emptyInventory;
         private readonly PrototypeItemTooltip _tooltip;
         private readonly PrototypeMenuPopup _inventory, _mail, _quit;
@@ -59,6 +60,7 @@ namespace BackpackAutoBattle.Prototype
             SelectionUi.Place(_portrait.rectTransform, new Vector2(12, -37), new Vector2(371, 460));
             _portrait.preserveAspect = true;
             _portrait.useSpriteMesh = false;
+            _motion = _portrait.gameObject.AddComponent<PrototypeAnimatedPortrait>();
 
             var storage = SelectionUi.Image(panel.transform, "Guild Storage Board", Color.white);
             SelectionUi.Place(storage.rectTransform, new Vector2(415, 65), new Vector2(194, 402));
@@ -130,8 +132,7 @@ namespace BackpackAutoBattle.Prototype
             _recipes = recipes ?? Array.Empty<FusionRecipeData>();
             _profileName.text = string.IsNullOrEmpty(profile.UserName) ? "플레이어" : profile.UserName;
             _level.text = $"Lv. {profile.GetCharacterLevel(character?.CharacterId)}";
-            _portrait.sprite = character?.Portrait;
-            _portrait.enabled = _portrait.sprite != null;
+            _motion.Bind(character);
             _name.text = character != null ? character.DisplayName : "캐릭터";
             _health.text = $"체력  {stats.MaximumHealth:0.##}";
             _attack.text = $"공격력  {stats.Attack:0.##}";

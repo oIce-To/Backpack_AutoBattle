@@ -88,7 +88,7 @@ namespace BackpackAutoBattle.Combat
             Sprite illustration = null, bool illustrationFacesLeft = false, double criticalDamageBonusPercent = 0,
             CharacterPassiveSnapshot passive = null, int lostLives = 0, double criticalChanceBonusPercent = 0,
             double armorGainBonusPercent = 0, double healingBonusPercent = 0, long plagueStacks = 0,
-            EnemyTrait enemyTrait = EnemyTrait.None)
+            EnemyTrait enemyTrait = EnemyTrait.None, PortraitData portraitArt = null)
         {
             if (maximumHealth <= 0d || double.IsNaN(maximumHealth) || double.IsInfinity(maximumHealth))
                 throw new ArgumentOutOfRangeException(nameof(maximumHealth));
@@ -100,6 +100,7 @@ namespace BackpackAutoBattle.Combat
             PlagueStacks = plagueStacks;
             Loadout = loadout ?? throw new ArgumentNullException(nameof(loadout));
             Illustration = illustration;
+            PortraitArt = portraitArt;
             IllustrationFacesLeft = illustrationFacesLeft;
             if (lostLives < 0) throw new ArgumentOutOfRangeException(nameof(lostLives));
             Passive = passive ?? CharacterPassiveSnapshot.None;
@@ -112,6 +113,7 @@ namespace BackpackAutoBattle.Combat
         public CharacterStatsSnapshot Stats { get; }
         public CombatLoadoutSnapshot Loadout { get; }
         public Sprite Illustration { get; }
+        public PortraitData PortraitArt { get; }
         public bool IllustrationFacesLeft { get; }
         public CharacterPassiveSnapshot Passive { get; }
         public int LostLives { get; }

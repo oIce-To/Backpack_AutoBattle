@@ -14,6 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: BackpackAutoBattle.Core::BackpackAutoBattle.Enemies.EnemyData
   _enemyId: frost_wolf
   _displayName: "서리늑대"
+  _idleFrames:
+  - Start: 0.9
+    Sprite: {fileID: 21300000, guid: a5d42f3e56e54641b47f9ca6dffc1c84, type: 3}
+  - Start: 1.26
+    Sprite: {fileID: 21300000, guid: 902abe46024242dc8b3fd7e825894592, type: 3}
+  - Start: 1.7
+    Sprite: {fileID: 21300000, guid: a5d42f3e56e54641b47f9ca6dffc1c84, type: 3}
+  _attackFrames:
+  - Start: 0
+    Sprite: {fileID: 21300000, guid: 2b15bda201f44d45bf62dcdee53fb922, type: 3}
+  - Start: 0.045
+    Sprite: {fileID: 21300000, guid: 336f9a3a8083462f8b73d836749e9e4a, type: 3}
+  - Start: 0.18
+    Sprite: {fileID: 21300000, guid: 533cd42300d54dcebd5b26882390a94a, type: 3}
   _illustration: {fileID: 21300000, guid: 42bd24974f81444cb004752d14c513c4, type: 3}
   _illustrationFacesLeft: 0
   _trait: 0

@@ -16,6 +16,20 @@ MonoBehaviour:
   _characterId: allen
   _portrait: {fileID: 1084409501750632735, guid: 8875e5cb005174b46b17ffc6166d88a9, type: 3}
   _portraitFacesLeft: 1
+  _idleFrames:
+  - Start: 0.9
+    Sprite: {fileID: 21300000, guid: 9be2e24e4e01402d827f98b797331ee3, type: 3}
+  - Start: 1.26
+    Sprite: {fileID: 21300000, guid: db7fc4508a3d410c8b578cb16d0bbf7d, type: 3}
+  - Start: 1.7
+    Sprite: {fileID: 21300000, guid: 9be2e24e4e01402d827f98b797331ee3, type: 3}
+  _attackFrames:
+  - Start: 0
+    Sprite: {fileID: 21300000, guid: 4f68377d9e724c018e99b13bd63a805d, type: 3}
+  - Start: 0.045
+    Sprite: {fileID: 21300000, guid: 78725154600545cf9196bf17112fc896, type: 3}
+  - Start: 0.158
+    Sprite: {fileID: 21300000, guid: 4bebbaf4a5f4436881a47131e272cd99, type: 3}
   _maximumHealth: 50
   _attack: 10
   _experienceTable: {fileID: 11400000, guid: 481ec39832414edfb8c729d86de26385, type: 2}

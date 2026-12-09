@@ -12,6 +12,7 @@ namespace BackpackAutoBattle.Prototype
         private readonly Button _startButton, _infoButton;
         private readonly RectTransform _characterFrame;
         private readonly Image _playerPortrait;
+        private readonly PrototypeAnimatedPortrait _motion;
         private readonly Text _playerName;
 
         internal PrototypePreparationPanel(BackpackPrototypeController controller, Transform shop)
@@ -27,6 +28,7 @@ namespace BackpackAutoBattle.Prototype
             SelectionUi.Place(_playerPortrait.rectTransform, new Vector2(0, -26), new Vector2(252, 354));
             _playerPortrait.preserveAspect = true;
             _playerPortrait.raycastTarget = false;
+            _motion = _playerPortrait.gameObject.AddComponent<PrototypeAnimatedPortrait>();
             _infoButton = SelectionUi.Button(shop, "Enemy Info Button", "적 정보",
                 new Vector2(500f, -205f), new Vector2(194f, 46f), () => controller.TryOpenEnemyPreview());
             _startButton = SelectionUi.Button(shop, "Start Battle Button", "전투 시작",
@@ -41,8 +43,7 @@ namespace BackpackAutoBattle.Prototype
         {
             _error.text = string.IsNullOrEmpty(error) ? "" : "적 설정 오류\n" + error.Split('\n')[0];
             _playerName.text = character != null ? character.DisplayName : "플레이어";
-            _playerPortrait.sprite = character != null ? character.Portrait : null;
-            _playerPortrait.enabled = _playerPortrait.sprite != null;
+            _motion.Bind(character);
         }
 
         public void SetInputEnabled(bool enabled, bool canStart = true)
@@ -60,6 +61,7 @@ namespace BackpackAutoBattle.Prototype
         private readonly PrototypeMenuPopup _enemyPopup;
         private readonly PrototypeBattleBagView _bag;
         private readonly Image _portrait;
+        private readonly PrototypeAnimatedPortrait _enemyMotion;
         private readonly PrototypeItemTooltip _tooltip;
 
         public PrototypeEnemyPreview(Transform canvas, PrototypeItemTooltip tooltip, Action close)
@@ -72,6 +74,7 @@ namespace BackpackAutoBattle.Prototype
             _portrait = SelectionUi.Image(panel, "Enemy Preview Illustration", Color.white);
             SelectionUi.Place(_portrait.rectTransform, new Vector2(-149, -22), new Vector2(248, 223));
             _portrait.preserveAspect = true;
+            _enemyMotion = _portrait.gameObject.AddComponent<PrototypeAnimatedPortrait>();
 
             var healthBar = SelectionUi.Image(panel, "Enemy Preview Health Bar", new Color(.80f, .27f, .25f));
             SelectionUi.Place(healthBar.rectTransform, new Vector2(-149, -164), new Vector2(242, 30));
@@ -93,8 +96,7 @@ namespace BackpackAutoBattle.Prototype
         {
             _tooltip.HideAll();
             _enemyName.text = enemy.DisplayName;
-            _portrait.sprite = enemy.Illustration;
-            _portrait.enabled = _portrait.sprite != null;
+            _enemyMotion.Bind(enemy.PortraitArt, fallback: enemy.Illustration);
             _health.text = $"체력 {enemy.MaximumHealth:0.#} / {enemy.MaximumHealth:0.#}";
             _bag.Build(enemy.Loadout, CombatSide.Enemy, _tooltip, item => ItemTooltipContent.FromCombat(item, null),
                 animateCooldown: false);

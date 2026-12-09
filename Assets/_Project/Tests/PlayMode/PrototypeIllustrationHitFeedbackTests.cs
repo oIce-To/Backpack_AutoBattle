@@ -54,7 +54,48 @@ namespace BackpackAutoBattle.Tests.Prototype
         }
 
         [UnityTest]
-        public IEnumerator BattleKeepsOriginalSpritesAndSize_AndHitUsesPausedScaledCombatClock()
+        public IEnumerator StageMonsterPortraitsPlayTheirOwnIdleAndAttackOnTheCombatClock()
+        {
+            yield return SceneManager.LoadSceneAsync("Prototype_Backpack", LoadSceneMode.Single);
+            yield return null;
+            var controller = Object.FindFirstObjectByType<BackpackPrototypeController>();
+            var battle = controller.BattleController;
+            battle.AutoTick = false;
+            Assert.That(controller.TryStartBattle(), Is.True);
+            var player = battle.Simulation.Player;
+            var portrait = battle.ScreenRoot.GetComponentsInChildren<Image>().Single(i => i.name == "Enemy Character Illustration");
+            foreach (var (stage, round, slug) in new[] {
+                ("stage_01", 1, "goblin"), ("stage_05", 1, "frost-wolf"), ("stage_02", 4, "man-eating-plant") })
+            {
+                var enemy = controller.AvailableStages.Single(s => s.StageId == stage).GetRound(round).CreateEnemySnapshot();
+                battle.BeginBattle(player, enemy, round, 0);
+                Assert.That(portrait.enabled, Is.True);
+                Assert.That(portrait.sprite, Is.SameAs(enemy.Illustration));
+                Assert.That(portrait.rectTransform.localScale.x, Is.EqualTo(-1));
+                battle.TickCombat(1f);
+                var frame = portrait.transform.Find("Motion Frame").GetComponent<Image>();
+                Assert.That(frame.enabled && !portrait.enabled, Is.True);
+                Assert.That(frame.sprite.name, Is.EqualTo(slug + "-idle-1"));
+                double attackAt = battle.Simulation.EnemyWeapons.First().Cycle.NextActivationAt;
+                battle.TickCombat((float)(attackAt + .05 - battle.Simulation.ElapsedSeconds));
+                Assert.That(frame.sprite.name, Is.EqualTo(slug + "-attack-2"));
+                PrototypeScreenCapture.CaptureIfRequested(controller.GetComponentInChildren<Canvas>(), slug + "-impact.png");
+                battle.TogglePause(); battle.TickCombat(1f);
+                Assert.That(frame.sprite.name, Is.EqualTo(slug + "-attack-2"));
+                battle.TogglePause(); battle.SetPlaybackSpeed(2); battle.TickCombat(.075f);
+                Assert.That(frame.sprite.name, Is.EqualTo(slug + "-attack-3"));
+                battle.TickCombat(.06f);
+                Assert.That(portrait.enabled && !frame.enabled, Is.True);
+            }
+            var thief = controller.AvailableStages.Single(s => s.StageId == "stage_01").GetRound(4).CreateEnemySnapshot();
+            battle.BeginBattle(player, thief, 4, 0);
+            battle.TickCombat(1f);
+            Assert.That(portrait.enabled, Is.True);
+            Assert.That(portrait.sprite, Is.SameAs(thief.Illustration));
+        }
+
+        [UnityTest]
+        public IEnumerator AllenAttackAndHitShakeShareThePausedScaledCombatClock()
         {
             yield return SceneManager.LoadSceneAsync("Prototype_Backpack", LoadSceneMode.Single); yield return null;
             var controller = Object.FindFirstObjectByType<BackpackPrototypeController>();
@@ -74,7 +115,11 @@ namespace BackpackAutoBattle.Tests.Prototype
             battle.TickCombat((float)System.Math.Max(0, last.Time + .015 - battle.Simulation.ElapsedSeconds));
             Assert.That(enemy.rectTransform.anchoredPosition.x, Is.Not.EqualTo(rest.x));
             var shakingPosition = enemy.rectTransform.anchoredPosition;
+            var frame = player.transform.Find("Motion Frame").GetComponent<Image>();
+            Assert.That(frame.enabled && !player.enabled, Is.True);
+            Assert.That(frame.sprite.name, Is.EqualTo("allen-attack-1"));
             battle.TogglePause(); battle.TickCombat(5); yield return null;
+            Assert.That(frame.sprite.name, Is.EqualTo("allen-attack-1"));
             Assert.That(enemy.rectTransform.anchoredPosition, Is.EqualTo(shakingPosition));
             Assert.That(player.sprite, Is.SameAs(battle.Simulation.Player.Illustration));
             Assert.That(enemy.sprite, Is.SameAs(battle.Simulation.Enemy.Illustration));
@@ -82,8 +127,9 @@ namespace BackpackAutoBattle.Tests.Prototype
             Assert.That(enemy.rectTransform.sizeDelta, Is.EqualTo(new Vector2(224, 350)));
             Assert.That(player.rectTransform.localScale.x, Is.EqualTo(battle.Simulation.Player.IllustrationFacesLeft ? -1 : 1));
             Assert.That(enemy.rectTransform.localScale.x, Is.EqualTo(battle.Simulation.Enemy.IllustrationFacesLeft ? 1 : -1));
-            PrototypeScreenCapture.CaptureIfRequested(controller.GetComponentInChildren<Canvas>(), "OriginalIllustrationsHitOnly.png");
+            PrototypeScreenCapture.CaptureIfRequested(controller.GetComponentInChildren<Canvas>(), "AllenAttack.png");
             battle.TogglePause(); battle.SetPlaybackSpeed(2); battle.TickCombat(.1f);
+            Assert.That(frame.sprite.name, Is.EqualTo("allen-attack-3"));
             Assert.That(enemy.rectTransform.anchoredPosition, Is.EqualTo(rest));
             var simulation = battle.Simulation;
             battle.BeginBattle(simulation.Player, simulation.Enemy, 1, 0);

@@ -41,7 +41,7 @@ namespace BackpackAutoBattle.Prototype
         }
 
         public void BeginBattle(CombatantSnapshot player, CombatantSnapshot enemy, int round, int income, float maximumSeconds = float.PositiveInfinity,
-            StatusEffectData[] statusEffects = null, System.Random random = null, bool isOriginMine = false)
+            StatusEffectData[] statusEffects = null, System.Random random = null, bool isOriginMine = false, CharacterData character = null)
         {
             UnbindSimulation();
             _statisticsView.Hide();
@@ -51,7 +51,7 @@ namespace BackpackAutoBattle.Prototype
             Simulation.ItemActivated += ShowAttack;
             Simulation.StatusTicked += _screen.ShowStatusDamage;
             Simulation.ReactionTriggered += _screen.ShowReaction;
-            _screen.Begin(Simulation, round, income, isOriginMine);
+            _screen.Begin(Simulation, round, income, isOriginMine, character);
             RefreshPlaybackControls();
         }
 

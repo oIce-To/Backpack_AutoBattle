@@ -15,4 +15,18 @@ MonoBehaviour:
   _enemyId: goblin
   _displayName: "\uACE0\uBE14\uB9B0"
   _description: 
+  _idleFrames:
+  - Start: 0.9
+    Sprite: {fileID: 21300000, guid: 8e15dc1d99614dc2ba6866baa77beab7, type: 3}
+  - Start: 1.26
+    Sprite: {fileID: 21300000, guid: fc5dabf677444d5ba8364c53b57989f3, type: 3}
+  - Start: 1.7
+    Sprite: {fileID: 21300000, guid: 8e15dc1d99614dc2ba6866baa77beab7, type: 3}
+  _attackFrames:
+  - Start: 0
+    Sprite: {fileID: 21300000, guid: f2713733ed704e6aaaf46ed2bebb8adf, type: 3}
+  - Start: 0.045
+    Sprite: {fileID: 21300000, guid: c485991c9b5340cba3471724065d0c03, type: 3}
+  - Start: 0.18
+    Sprite: {fileID: 21300000, guid: e2048591881d494c87d8126e1036a8c7, type: 3}
   _illustration: {fileID: 21300000, guid: 9d8b4044a25f45f6bfe2c8b2337c0acd, type: 3}

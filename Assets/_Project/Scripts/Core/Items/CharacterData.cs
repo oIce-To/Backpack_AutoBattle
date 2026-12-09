@@ -38,7 +38,7 @@ namespace BackpackAutoBattle.Items
     }
 
     [CreateAssetMenu(menuName = "Backpack AutoBattle/Character", fileName = "Character_")]
-    public sealed class CharacterData : ScriptableObject
+    public sealed class CharacterData : PortraitData
     {
         [SerializeField] private string _characterId;
         [SerializeField] private string _displayName = "플레이어";
@@ -55,7 +55,7 @@ namespace BackpackAutoBattle.Items
         public UniqueGearData StarterGear => _starterGear;
         public string DisplayName => _displayName;
         public string CharacterId => _characterId;
-        public Sprite Portrait => _portrait;
+        public override Sprite Portrait => _portrait;
         public bool PortraitFacesLeft => _portraitFacesLeft;
         public ExperienceTableData ExperienceTable => _experienceTable;
         public CharacterStatsSnapshot CaptureStats() => new(_maximumHealth, _attack);

@@ -10,7 +10,7 @@ namespace BackpackAutoBattle.Enemies
 
     /// <summary>Shared species identity. Combat numbers belong to encounters, not this asset.</summary>
     [CreateAssetMenu(menuName = "Backpack AutoBattle/Enemy Type", fileName = "EnemyType_")]
-    public sealed class EnemyData : ScriptableObject
+    public sealed class EnemyData : PortraitData
     {
         [SerializeField] private string _enemyId;
         [SerializeField] private string _displayName;
@@ -24,6 +24,7 @@ namespace BackpackAutoBattle.Enemies
         public string DisplayName => _displayName;
         public string Description => _description;
         public Sprite Illustration => _illustration;
+        public override Sprite Portrait => _illustration;
         public bool IllustrationFacesLeft => _illustrationFacesLeft;
         public EnemyTrait Trait => _trait;
         public Rect PortraitCrop => _portraitCrop;

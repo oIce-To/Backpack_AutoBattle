@@ -162,6 +162,23 @@ namespace BackpackAutoBattle.Tests.Prototype
             _controller.TickCombat(1.2f);
             Assert.That(fill.fillAmount, Is.EqualTo(.5f).Within(.01f));
             Capture("BattleSerenaPortrait.png");
+            var motion = portrait.transform.Find("Motion Frame").GetComponent<Image>();
+            Assert.That(motion.enabled && !portrait.enabled, Is.True);
+            Assert.That(motion.sprite.name, Is.EqualTo("serena-idle-1"));
+            var inhale = motion.sprite;
+            _controller.TickCombat(.20f);
+            Assert.That(motion.sprite.name, Is.EqualTo("serena-idle-2"));
+            Capture("SerenaIdlePeak.png");
+            _controller.TickCombat(.40f);
+            Assert.That(motion.sprite, Is.SameAs(inhale));
+            _controller.TickCombat(.35f);
+            Assert.That(portrait.enabled && !motion.enabled, Is.True);
+            Assert.That(portrait.sprite, Is.SameAs(_controller.SelectedCharacter.Portrait));
+            _controller.TickCombat(.30f);
+            Assert.That(motion.sprite.name, Is.EqualTo("serena-attack-2"));
+            Capture("SerenaRelease.png");
+            _controller.TickCombat(.26f);
+            Assert.That(portrait.enabled && !motion.enabled, Is.True);
         }
 
         [UnityTest]
